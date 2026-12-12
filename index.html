@@ -222,6 +222,9 @@ const kirim=(fn,a)=>GAS
 const antre={};
 const call=(fn,...a)=>{const k=fn+JSON.stringify(a);return antre[k]||(antre[k]=kirim(fn,a).finally(()=>delete antre[k]))};
 
+/* ---------- Waktu mengikuti server (jam/tanggal HP yang salah tidak berpengaruh) ---------- */
+let SKEW=0;
+const sekarang=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(new Date(Date.now()+SKEW)).map(x=>[x.type,x.value]));return new Date(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second)};
 /* ---------- Nomor HP & format uang ---------- */
 const hpNorm=raw=>{const s=String(raw==null?'':raw).trim();if(!s)return{ok:true,v:'',key:'',wa:''};
  let d=s.replace(/\D/g,''),intl=s[0]==='+';if(d.startsWith('00')){d=d.slice(2);intl=true}
@@ -243,7 +246,7 @@ const hpTampil=v=>/^08\d{10,}$/.test(v)?v.slice(0,4)+'-'+v.slice(4,8)+'-'+v.slic
  new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(pasang))).observe(document.body,{childList:true,subtree:true});pasang(document.body)})();
 function toast(m,bad){const t=$('toast');t.textContent=m;t.style.background=bad?'var(--red)':'var(--tx)';t.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.add('hide'),3200)}
 document.querySelectorAll('img.lg').forEach(i=>i.src=LOGO);const ld=v=>$('ld').classList.toggle('hide',!v);
-const sum=(a,j)=>a.filter(x=>x.jenis===j).reduce((s,x)=>s+x.jumlah,0),hariIni=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),nowM=hariIni().slice(0,7);
+const sum=(a,j)=>a.filter(x=>x.jenis===j).reduce((s,x)=>s+x.jumlah,0),hariIni=(d=sekarang())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),nowM=hariIni().slice(0,7);
 const bln=k=>BLN[+k.slice(5,7)-1]+' '+k.slice(0,4);
 const izBidang=(mod,aksi)=>{const u=D.user;if(u.role==='super')return Object.keys(D.bidang);return u.izin&&u.izin[mod]&&u.izin[mod][aksi]?u.izin.bidang:[]};
 const can=(mod,aksi,b)=>izBidang(mod,aksi).includes(String(b));let LAPX=[],REKX=[];
@@ -255,7 +258,7 @@ $('bOut').onclick=async()=>{try{await call('logout',TOKEN)}catch(_){}SS.del('tok
 
 const MENU=[['ringkas','▣','Dashboard'],['trx','⇄','Transaksi'],['lap','▤','Laporan Bulanan'],['rek','▥','Rekap Rekening'],['mus','☺','Mustahiq'],['zakat','%','Kalkulator Zakat']],MENU_S=[['user','⚙','Pengguna'],['log','⏱','Log Aktivitas']];
 async function muat(){
- try{D=await call('getData',TOKEN)}catch(x){SS.del('tok');TOKEN='';$('login').classList.remove('hide');$('app').classList.add('hide');$('lErr').textContent=x.message;return}
+ try{D=await call('getData',TOKEN);if(D.now){SKEW=D.now-Date.now();try{detak()}catch(e){}if(Math.abs(SKEW)>3e5&&!window._jamInfo){window._jamInfo=1;toast('Jam/tanggal HP Anda berbeda dari server. Aplikasi memakai waktu server.',1)}}}catch(x){SS.del('tok');TOKEN='';$('login').classList.remove('hide');$('app').classList.add('hide');$('lErr').textContent=x.message;return}
  $('login').classList.add('hide');$('app').classList.remove('hide');
  const su=D.user.role==='super';
  const aT=izBidang('trx','tambah').length,aM=izBidang('mus','tambah').length,aI=izBidang('mus','impor').length;$('bAdd').classList.toggle('hide',!aT);$('bAddM').classList.toggle('hide',!aM);$('bImp').classList.toggle('hide',!aI);$('rowMus').classList.toggle('hide',!aM&&!aI);
@@ -281,7 +284,7 @@ const dn=(id,lb,vs,ct,fmt)=>{const ada=vs.some(v=>v>0);mk(id,{type:'doughnut',da
 function render(){
  const{t,m}=F(),I=sum(t,'Pemasukan'),U=sum(t,'Pengeluaran');
  $('kp').innerHTML=`<div class="card k"><small>Total penerimaan</small><div class="v in">${rp(I)}</div></div><div class="card k o"><small>Total penyaluran</small><div class="v out">${rp(U)}</div></div><div class="card k s"><small>Saldo tersedia</small><div class="v saldo">${rp(I-U)}</div></div><div class="card k m"><small>Penerima manfaat</small><div class="v">${m.length} orang</div></div>`;
- const ks=[];for(let i=11;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);ks.push(hariIni(d).slice(0,7))}
+ const ks=[];for(let i=11;i>=0;i--){const d=sekarang();d.setDate(1);d.setMonth(d.getMonth()-i);ks.push(hariIni(d).slice(0,7))}
  const pm=k=>t.filter(x=>x.jenis==='Pemasukan'&&x.tanggal.slice(0,7)===k).reduce((s,x)=>s+x.jumlah,0),pk=k=>t.filter(x=>x.jenis==='Pengeluaran'&&x.tanggal.slice(0,7)===k).reduce((s,x)=>s+x.jumlah,0);
  const gr=document.createElement('canvas').getContext('2d');
  mk('c1',{type:'line',data:{labels:ks.map(k=>BLN[+k.slice(5)-1].slice(0,3)+' '+k.slice(2,4)),datasets:[{label:'Pemasukan',data:ks.map(pm),borderColor:'#f0b429',backgroundColor:'#f0b42926',...GARIS},{label:'Pengeluaran',data:ks.map(pk),borderColor:'#4fd8c4',backgroundColor:'#4fd8c41c',...GARIS}]},options:{...O('bottom',Y),animation:false},plugins:[GAMBAR()]});
@@ -336,7 +339,7 @@ $('rBln').onchange=rRek;
 function cetak(sub,ttd){$('phSub').textContent=sub+' — dicetak '+new Date().toLocaleDateString('id-ID');$('ttd').classList.toggle('on',!!ttd);setTimeout(()=>window.print(),150)}
 const bn=()=>$('fB').value?D.bidang[$('fB').value]:'Semua bidang';
 $('bPrint').onclick=()=>cetak('Laporan transaksi — '+bn());
-$('bPdf').onclick=()=>cetak('Laporan Keuangan Bulanan '+bln($('lBln').value||nowM)+' — '+bn(),1);
+$('bPdf').onclick=()=>cetak('Laporan Keuangan Bulanan '+bln($('lBln').value||hariIni().slice(0,7))+' — '+bn(),1);
 $('bPdf2').onclick=()=>cetak('Rekap Per Rekening — '+bn(),1);
 $('t-lap').insertAdjacentHTML('beforeend','<div class="ttd" id="ttd"><div>Mengetahui,<br>Ketua<br><br><br><br>(____________)</div><div>Dumai, ____________<br>Bendahara<br><br><br><br>(____________)</div></div>');
 
@@ -449,7 +452,7 @@ $('bAkun').onclick=()=>{buka(`<h3>Akun saya</h3><form id="fA"><label>Username</l
 $('tbUser').onclick=async e=>{const b=e.target.closest('[data-r]');if(!b)return;const n=b.dataset.r;if(!confirm('Reset password "'+n+'"? Password lama tidak berlaku dan pengguna akan keluar.'))return;
  try{const p=await call('resetPassword',TOKEN,n);buka(`<h3>Password sementara</h3><p>Untuk <b>${esc(n)}</b>:</p><p style="font:700 22px monospace;background:var(--g3);padding:10px;border-radius:8px;user-select:all">${esc(p)}</p><p class="sub">Berikan ke pengguna dan minta ia menggantinya lewat "Akun saya". Password ini hanya tampil sekali.</p><button class="btn" type="button" id="mBatal">Tutup</button>`)}catch(x){toast(x.message,1)}};
 function unduh(n,R){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+R.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download=n;a.click()}
-$('bX1').onclick=()=>unduh('laporan-bulanan-'+($('lBln').value||nowM)+'.csv',LAPX);$('bX2').onclick=()=>unduh('rekap-rekening.csv',REKX);
+$('bX1').onclick=()=>unduh('laporan-bulanan-'+($('lBln').value||hariIni().slice(0,7))+'.csv',LAPX);$('bX2').onclick=()=>unduh('rekap-rekening.csv',REKX);
 $('bLog').onclick=()=>{buka(`<h3>Hapus log lama?</h3><p>Catatan aktivitas yang lebih dari 14 hari akan dihapus permanen. Transaksi dan mustahiq tidak ikut terhapus.</p><div class="row"><button class="btn red" type="button" id="bYa">Hapus</button><button class="btn alt" type="button" id="mBatal">Batal</button></div>`);
  $('bYa').onclick=async()=>{try{const n=await call('bersihkanLog',TOKEN);tutup();toast(n+' baris log dihapus');muat()}catch(x){toast(x.message,1)}}};
 /* ---------- Sambutan, chat, telepon, target ---------- */
@@ -538,7 +541,7 @@ $('dL').onclick=async()=>{try{DON=await call('donatur',TOKEN,{});const {L:C,tanp
  $('dOk').onclick=async()=>{const p=[...$('mBody').querySelectorAll('[data-c]:checked')].map(e=>C[e.dataset.c]);if(!p.length)return toast('Belum ada yang dicentang',1);tutup();if(await muatDonatur({tambah:p}))toast(p.length+' donatur ditambahkan')}}catch(x){toast(x.message,1)}};
 /* ---------- Tanggal, hari, dan jam di header ---------- */
 document.querySelector('aside .br').insertAdjacentHTML('afterend','<div id="jam"></div>');
-const detak=()=>{const d=new Date(),f=(l,o)=>new Intl.DateTimeFormat(l,o).format(d),o={day:'numeric',month:'long',year:'numeric'};let hj='',off=0;try{off=(D.hijri||0)+(D.hijriMag===false?0:(d.getHours()>=18?1:0))}catch(e){}try{hj=new Intl.DateTimeFormat('id-ID-u-ca-islamic-umalqura',o).format(new Date(d.getTime()+off*864e5)).replace(/\s*(H|AH)$/,'')+' H'}catch(e){}
+const detak=()=>{const d=sekarang(),f=(l,o)=>new Intl.DateTimeFormat(l,o).format(d),o={day:'numeric',month:'long',year:'numeric'};let hj='',off=0;try{off=(D.hijri||0)+(D.hijriMag===false?0:(d.getHours()>=18?1:0))}catch(e){}try{hj=new Intl.DateTimeFormat('id-ID-u-ca-islamic-umalqura',o).format(new Date(d.getTime()+off*864e5)).replace(/\s*(H|AH)$/,'')+' H'}catch(e){}
  $('jam').innerHTML=`<b>${f('id-ID',{weekday:'long'})}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</b><br>${f('id-ID',o)} M<br>${hj}`};
 detak();setInterval(detak,5000);
 /* ---------- Progres target di header ---------- */
