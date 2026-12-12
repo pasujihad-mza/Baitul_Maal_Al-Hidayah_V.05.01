@@ -1,4 +1,4 @@
-const V='baitul-maal-v5',SHELL=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
+const V='baitul-maal-v5',SHELL=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','chart.umd.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 // Halaman & ikon: ambil dari internet dulu (agar selalu versi terbaru), cadangan dari cache bila offline. Data Google tidak pernah disimpan.

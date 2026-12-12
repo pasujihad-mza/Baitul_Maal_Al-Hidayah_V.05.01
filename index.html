@@ -3,6 +3,7 @@
 <title>Baitul Maal Al-Hidayah - Financial Management System</title>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Newsreader:wght@600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>window.Chart||document.write('<script src="chart.umd.min.js"><\/script>')</script>
 <style>
 :root{--g:#0f4c3a;--g2:#1b6b52;--g3:#e3f1ea;--gold:#b88a1e;--bg:#f1f5f3;--tx:#18241f;--mut:#667a71;--ln:#dde7e2;--red:#c0392b;--blue:#1f5f8b}
 *{box-sizing:border-box}body{margin:0;font-family:Figtree,system-ui,sans-serif;background:var(--bg);color:var(--tx)}
@@ -179,16 +180,17 @@ aside{border-right:2px solid #e0a820}.top{border-bottom:2px solid #e0a820}th{col
 <section id="t-rek" class="hide"><div class="row noprint"><div><label for="rBln">Periode (kosongkan = semua)</label><input type="month" id="rBln"></div>
 <button class="btn alt" id="bX2">Unduh Excel (CSV)</button><button class="btn gold" id="bPdf2">Unduh PDF / Cetak</button></div><div id="rOut"></div></section>
 
-<section id="t-mus" class="hide"><div class="row noprint" id="rowMus"><button class="btn" id="bAddM">+ Tambah mustahiq</button><button class="btn alt" id="bImp">Impor dari CSV</button></div>
+<section id="t-mus" class="hide"><div class="row noprint"><button class="btn alt" id="bXm">Unduh Excel (.xlsx)</button><button class="btn gold" id="bPm">Unduh PDF / Cetak</button></div>
+<div class="row noprint" id="rowMus"><button class="btn" id="bAddM">+ Tambah mustahiq</button><button class="btn alt" id="bImp">Impor dari CSV</button></div>
 <div class="card wrap"><table><thead><tr><th>Nama</th><th>Asnaf</th><th>Bidang</th><th>Wilayah</th><th>NIK/KK</th><th>Bantuan</th><th></th></tr></thead><tbody id="tbMus"></tbody></table></div></section>
 
 <section id="t-zakat" class="hide"><div class="card" style="max-width:560px"><h3>Kalkulator zakat</h3><label for="zJ">Jenis zakat</label><select id="zJ"></select><div id="zF"></div><div class="row" style="margin-top:12px"><button class="btn" id="bZ">Hitung</button></div><div id="zOut" style="margin-top:12px"></div></div></section>
 
-<section id="t-user" class="hide"><div class="card" id="hjCard"><b>Tanggal Hijriah di header</b><p class="sub">Standar memakai kalender Umm al-Qura, umumnya sama dengan Kemenag. Sesuaikan bila berbeda dengan kalender yang dipakai pengurus.</p><div class="row"><select id="hjOff"><option value="-1">Mundur 1 hari</option><option value="0">Standar</option><option value="1">Maju 1 hari</option></select><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="hjMag" style="width:auto">Ganti tanggal saat Maghrib (18.00)</label><button class="btn sm" id="hjS">Simpan</button></div></div><div class="row"><button class="btn" id="bAddU">+ Tambah pengguna</button></div>
+<section id="t-user" class="hide"><div class="row"><button class="btn" id="bAddU">+ Tambah pengguna</button></div>
 <div class="card wrap"><table><thead><tr><th>Username</th><th>Nama</th><th>Peran</th><th>Status</th><th></th></tr></thead><tbody id="tbUser"></tbody></table></div></section>
 <section id="t-chat" class="hide"><div class="card"><p role="note" style="border:1px solid #d9a21b;border-radius:8px;padding:8px 12px;font-size:13px;margin-top:0">⏳ <b>Pesan sementara:</b> semua pesan akan hilang otomatis setelah 30 hari. Catat informasi penting di tempat lain.</p><div id="online"></div><div id="pesan"></div><div class="row"><input id="cT" placeholder="Tulis pesan…" maxlength="500" style="flex:1"><button class="btn" id="cK">Kirim</button></div><div class="izin"><div class="row"><button class="btn alt sm" id="cI">🔔 🎤 Atur izin notifikasi &amp; mikrofon</button></div><div id="izSt"></div><details><summary>Panduan jika izin ditolak atau tidak muncul</summary><ol><li><b>Android (Chrome):</b> ketuk ikon gembok/setelan di samping alamat → <b>Izin</b> → aktifkan <b>Notifikasi</b> dan <b>Mikrofon</b>. Bisa juga: Pengaturan HP → Aplikasi → Chrome (atau aplikasi ini) → Izin.</li><li><b>iPhone:</b> notifikasi hanya bisa jika aplikasi dipasang ke Layar Utama (Bagikan → Tambah ke Layar Utama, iOS 16.4 ke atas). Mikrofon: Pengaturan → Safari → Mikrofon → Izinkan.</li><li><b>Laptop:</b> klik ikon gembok di samping alamat → aktifkan Notifikasi dan Mikrofon.</li><li>Matikan <b>hemat baterai</b> untuk aplikasi ini agar notifikasi tidak tertunda.</li><li>Telepon hanya tersambung jika kedua orang sedang membuka aplikasi.</li></ol></details></div></div></section>
 <section id="t-target" class="hide"><div class="card" style="max-width:980px" id="tg">Memuat…</div></section>
-<section id="t-donatur" class="hide"><div class="card"><div class="row"><input id="dN" placeholder="Nama donatur"><div><input id="dT" data-hp placeholder="Nomor HP / WhatsApp" inputmode="tel"></div><input id="dR" data-uang placeholder="Nominal biasa (Rp)"><button class="btn" id="dS">Simpan</button></div><p id="dI"></p><div class="wrap"><table><thead><tr><th>Donatur</th><th>Bulan ini</th><th>Aksi</th></tr></thead><tbody id="dB"></tbody></table></div></div></section>
+<section id="t-donatur" class="hide"><div class="card"><div class="row noprint"><input id="dQ" type="search" placeholder="🔍 Cari nama atau nomor HP…" autocomplete="off" style="flex:1 1 180px"><select id="dF" style="flex:0 1 200px"><option value="">Semua donatur</option><option value="belum">Belum berdonasi bulan ini</option><option value="sudah">Sudah berdonasi bulan ini</option></select></div><p id="dI"></p><div class="wrap"><table><thead><tr><th>Donatur</th><th>Bulan ini</th><th>Aksi</th></tr></thead><tbody id="dB"></tbody></table></div></div></section>
 <section id="t-log" class="hide"><div class="row"><button class="btn" id="bBk">Backup sekarang</button><button class="btn" id="bRp">Rapikan nomor HP</button><button class="btn red" id="bLog">Hapus log lebih dari 2 minggu</button></div><div class="card wrap"><table><thead><tr><th>Waktu</th><th>User</th><th>Aksi</th><th>Detail</th></tr></thead><tbody id="tbLog"></tbody></table></div></section>
 </main><footer class="foot">© 2026 Muhammad Sodiqin. All Rights Reserved. · V.05</footer></div></div>
 <div id="ld" class="hide"><div><div class="ring"></div>Memuat data...</div></div><div id="modal" class="hide"><div class="card" id="mBody"></div></div><div id="toast" class="hide"></div>
@@ -204,7 +206,7 @@ const GARIS={fill:true,borderWidth:1.5,pointRadius:0,pointHoverRadius:4,pointHit
 const GAMBAR=()=>{let mulai=0;const diam=matchMedia('(prefers-reduced-motion: reduce)').matches;return{id:'gambar',
  beforeDatasetsDraw(ch){mulai=mulai||performance.now();const p=diam?1:Math.min(1,(performance.now()-mulai)/2200),a=ch.chartArea;ch.ctx.save();ch.ctx.beginPath();ch.ctx.rect(a.left-6,0,(a.width+12)*(1-Math.pow(1-p,3)),ch.height);ch.ctx.clip();if(p<1)requestAnimationFrame(()=>{if(ch.ctx&&ch.canvas)ch.draw()})},
  afterDatasetsDraw(ch){ch.ctx.restore()}}};
-const PAL=['#ffc83d','#ff6b81','#3ddbd9','#6ea8ff','#b794f6','#9be15d','#ff9f43','#f472b6','#34d399','#fde047','#22d3ee','#fb7185','#a3e635','#c084fc'];Chart.defaults.color='#a39c8a';Chart.defaults.borderColor='#8884';
+const PAL=['#ffc83d','#ff6b81','#3ddbd9','#6ea8ff','#b794f6','#9be15d','#ff9f43','#f472b6','#34d399','#fde047','#22d3ee','#fb7185','#a3e635','#c084fc'];if(window.Chart){Chart.defaults.color='#a39c8a';Chart.defaults.borderColor='#8884'}
 const SS={get:k=>{try{return sessionStorage.getItem(k)}catch(_){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(_){}},del:k=>{try{sessionStorage.removeItem(k)}catch(_){}}};
 let TOKEN=SS.get('tok')||'',D=null,charts={},tab='ringkas',lihatSemua=false,canEdit=true,imp=[];
 const $=id=>document.getElementById(id),rp=n=>'Rp '+Number(n).toLocaleString('id-ID');
@@ -272,7 +274,7 @@ async function muat(){
 function tampil(){$('nav').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.k===tab);if(b.dataset.k===tab)$('ttl').textContent=b.textContent.slice(1)});
  ['ringkas','trx','lap','rek','mus','zakat','user','log','chat','target','donatur'].forEach(k=>$('t-'+k).classList.toggle('hide',k!==tab));render()}
 function F(){const b=$('fB').value;return{t:D.trx.filter(x=>!b||x.bidang===b),m:D.mus.filter(x=>!b||x.bidang===b)}}
-const mk=(id,cfg)=>{if(charts[id])charts[id].destroy();charts[id]=new Chart($(id),cfg)};
+const mk=(id,cfg)=>{if(charts[id])charts[id].destroy();if(!window.Chart){const c=$(id);if(c&&!c.nextElementSibling?.classList?.contains('galat'))c.insertAdjacentHTML('afterend','<p class="sub galat">Grafik belum bisa dimuat. Periksa internet, lalu muat ulang halaman.</p>');return}charts[id]=new Chart($(id),cfg)};
 const O=(leg,x)=>({maintainAspectRatio:false,plugins:{legend:leg?{position:leg}:{display:false}},...x});
 const Y={scales:{y:{ticks:{callback:v=>v>=1e6?(v/1e6)+' jt':v}}}};
 const PAL2=PAL;
@@ -496,33 +498,34 @@ async function muatTarget(nominal,hari){try{const r=await call('target',TOKEN,..
  const sisa=r.sisa,kurang=Math.max(0,r.target-r.terkumpul),pct=r.target?Math.min(100,Math.round(r.terkumpul/r.target*100)):0,rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID'),tgl=s=>new Date(s+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
  $('tg').innerHTML=`<div><h3>Target Periode<br>${tgl(r.mulai)} - ${tgl(r.akhir)}</h3><h1>${sisa?sisa+' hari lagi':'Hari terakhir'}</h1><p>harus terkumpul paling lambat <b>${tgl(r.akhir)}</b></p><p>Target: <b>${rp(r.target)}</b><br>Terkumpul: <b>${rp(r.terkumpul)}</b><br>Kekurangan: <b>${rp(kurang)}</b></p><div class="bar"><div style="width:${pct}%"></div></div><p>${pct}% · perlu ${rp(kurang/(sisa+1))} per hari (termasuk hari ini)</p>${D.user.role==='super'?`<label>Target per bulan (Rp)</label><input id="tgN" data-uang value="${r.target||''}"><label>Batas terkumpul, setiap tanggal (1–31; 31 = akhir bulan)</label><input type="number" id="tgH" min="1" max="31" value="${r.hari}"><div class="row" style="margin-top:8px"><button class="btn" id="tS">Simpan target</button></div>`:''}</div>`;
  const P=D.mus.filter(x=>x.bidang==='1'||x.bidang==='2');
- $('tg').insertAdjacentHTML('beforeend',`<div><p class="sub">Target ini khusus Anak Yatim dan Faqir Miskin (dihitung dari pemasukan kedua bidang tersebut). Santunan disalurkan serentak dalam satu waktu setiap bulan.</p>`+['1','2'].map(b=>{const L=P.filter(x=>x.bidang===b);return`<h3>${esc(D.bidang[b])}: ${L.length} penerima</h3>${buku(L)}`}).join('')+`<p id="sRing"></p>${izBidang('mus','ubah').length?'<div class="row"><button class="btn alt sm" id="sReset">☐ Kosongkan semua ceklis</button></div>':''}<p class="sub">Centang nama yang sudah menerima, lalu isi nominalnya. Tanda ini tidak otomatis membuat catatan pengeluaran.</p></div>`);
- ringkasSan();if($('sReset'))$('sReset').onclick=()=>{buka(`<h3>Kosongkan semua ceklis?</h3><p>Semua tanda sudah menerima dan nominalnya akan dihapus. Biasanya dilakukan di awal periode baru.</p><div class="row"><button class="btn red" type="button" id="sYa">Ya, kosongkan</button><button class="btn alt" type="button" id="mBatal">Batal</button></div>`);$('sYa').onclick=async()=>{try{await call('santunan',TOKEN,{reset:true});tutup();toast('Ceklis dikosongkan');muat()}catch(x){toast(x.message,1)}}};
+ $('tg').insertAdjacentHTML('beforeend',`<div><p class="sub">Target ini khusus Anak Yatim dan Faqir Miskin (dihitung dari pemasukan kedua bidang tersebut). Santunan disalurkan serentak dalam satu waktu setiap bulan.</p>`+['1','2'].map(b=>{const L=P.filter(x=>x.bidang===b);return`<h3>${esc(D.bidang[b])}: ${L.length} penerima</h3>${buku(L)}`}).join('')+`<p id="sRing"></p>${izBidang('mus','ubah').length?'<div class="row"><button class="btn alt sm" id="sReset">☐ Kosongkan semua ceklis</button></div>':''}<p class="sub">Centang nama yang sudah menerima, lalu isi nominalnya. Tanda ini tetap tersimpan sampai admin menekan <b>Kosongkan semua ceklis</b>, dan tidak otomatis membuat catatan pengeluaran.</p>${D.resetSan?`<p class="sub">Terakhir dikosongkan: ${new Date(D.resetSan.t).toLocaleDateString('id-ID')} oleh ${esc(D.resetSan.o)} (${D.resetSan.n} data diarsipkan).</p>`:''}</div>`);
+ ringkasSan();if($('sReset'))$('sReset').onclick=()=>{buka(`<h3>Kosongkan semua ceklis?</h3><p>Semua tanda sudah menerima dan nominalnya dikosongkan. Datanya tetap disimpan di sheet RiwayatSantunan. Biasanya dilakukan di awal periode baru.</p><div class="row"><button class="btn red" type="button" id="sYa">Ya, kosongkan</button><button class="btn alt" type="button" id="mBatal">Batal</button></div>`);$('sYa').onclick=async()=>{try{await call('santunan',TOKEN,{reset:true});tutup();toast('Ceklis dikosongkan');muat()}catch(x){toast(x.message,1)}}};
  if($('tS'))$('tS').onclick=()=>{const n=$('tgN').value,t=Number($('tgH').value);if(n===''||!(t>=1&&t<=31))return toast('Isi nominal dan tanggal 1–31',1);muatTarget(Number(n),t)}}catch(x){toast(x.message,1)}}
 const tampilLama=tampil;tampil=()=>{tampilLama();lencana();if(tab==='target')muatTarget();if(tab==='chat')cek()};
 const muatLama=muat;muat=async()=>{await muatLama();if(TOKEN){siapkanTelp();cek()}};
 /* ---------- Donatur tetap: dikenali lewat nomor HP ---------- */
 MENU.splice(5,0,['donatur','♥','Donatur']);
 const bolehDon=()=>D.user.role==='super'||Object.keys(D.bidang).some(b=>can('trx','tambah',b));
-let dId='',DON=[];
-async function muatDonatur(d){try{const L=await call('donatur',TOKEN,d||{});DON=L;L.sort((a,b)=>a.sudah-b.sudah);
- $('dI').textContent=L.filter(x=>!x.sudah&&!x.tanpaNomor).length+' dari '+L.length+' donatur belum berdonasi bulan ini';
- $('dB').innerHTML=L.map(x=>`<tr><td><b>${esc(x.nama)}</b><br><small>${x.tanpaNomor?'<span class="bad">Nomor HP belum ada / salah, klik Ubah</span>':esc(hpTampil(x.telp))} · Rp ${x.nominal.toLocaleString('id-ID')}</small></td><td><span class="tag ${x.sudah?'in':'out'}">${x.sudah?'Sudah':x.tanpaNomor?'Tanpa nomor':'Belum'}</span></td><td style="white-space:nowrap">${!x.sudah&&!x.tanpaNomor?`<button class="btn sm" data-w="${esc(x.id)}">Ingatkan</button> `:''}<button class="btn alt sm" data-e="${esc(x.id)}">Ubah</button> <button class="btn red sm" data-h="${esc(x.id)}">Hapus</button></td></tr>`).join('');
- const cari=id=>L.find(x=>x.id===id);
+let DON=[];
+const cocok=(x,q)=>{q=q.trim().toLowerCase();if(!q)return true;if(String(x.nama).toLowerCase().includes(q))return true;const qd=q.replace(/\D/g,'');if(qd.length<3)return false;const v=hpNorm(x.telp).v.replace(/\D/g,'');return v.includes(qd)||v.includes(qd.replace(/^(62|0)/,''))};
+function gambarDonatur(){const q=$('dQ').value,f=$('dF').value,L=DON.filter(x=>cocok(x,q)&&(f==='belum'?!x.sudah&&!x.tanpaNomor:f==='sudah'?x.sudah:true));
+ $('dI').textContent=DON.filter(x=>!x.sudah&&!x.tanpaNomor).length+' dari '+DON.length+' donatur belum berdonasi bulan ini'+(q||f?' · ditampilkan '+L.length:'');
+ $('dB').innerHTML=L.map(x=>`<tr><td><b>${esc(x.nama)}</b><br><small>${x.tanpaNomor?'<span class="bad">Nomor HP belum ada / salah, klik Ubah</span>':esc(hpTampil(x.telp))} · Rp ${x.nominal.toLocaleString('id-ID')}</small></td><td><span class="tag ${x.sudah?'in':'out'}">${x.sudah?'Sudah':x.tanpaNomor?'Tanpa nomor':'Belum'}</span></td><td style="white-space:nowrap">${!x.sudah&&!x.tanpaNomor?`<button class="btn sm" data-w="${esc(x.id)}">Ingatkan</button> `:''}<button class="btn alt sm" data-e="${esc(x.id)}">Ubah</button> <button class="btn red sm" data-h="${esc(x.id)}">Hapus</button></td></tr>`).join('')||'<tr><td colspan="3">Tidak ada donatur yang cocok.</td></tr>';
+ const cari=id=>DON.find(x=>x.id===id);
  $('dB').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const x=cari(b.dataset.w),n=hpNorm(x.telp).wa;if(!n)return toast('Nomor HP tidak valid',1);window.open('https://wa.me/'+n+'?text='+encodeURIComponent(`Assalamualaikum Bapak/Ibu ${x.nama}. Kami dari Baitul Maal Al-Hidayah mengingatkan donasi rutin untuk anak yatim bulan ini. Jazakumullahu khairan.`),'_blank')});
- $('dB').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const x=cari(b.dataset.e);dId=x.id;$('dN').value=x.nama;$('dT').value=x.telp;$('dT').dispatchEvent(new Event('input'));$('dR').value=x.nominal||'';$('dN').focus()});
- $('dB').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{if(confirm('Hapus donatur ini?'))muatDonatur({hapus:b.dataset.h})});
- return true}catch(x){toast(x.message,1)}}
-$('dS').onclick=async()=>{const hp=hpNorm($('dT').value);if(!$('dN').value.trim())return toast('Nama wajib diisi',1);if(!hp.v||!hp.ok)return toast('Nomor HP wajib diisi dengan benar. Contoh: 081234567890',1);
- if(await muatDonatur({simpan:{id:dId,nama:$('dN').value,telp:hp.v,nominal:$('dR').value}})){dId='';$('dN').value=$('dT').value=$('dR').value='';$('dT').dispatchEvent(new Event('input'));toast('Donatur disimpan')}};
+ $('dB').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>formDonatur(cari(b.dataset.e)));
+ $('dB').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{if(confirm('Hapus donatur ini?'))muatDonatur({hapus:b.dataset.h})})}
+async function muatDonatur(d){try{DON=await call('donatur',TOKEN,d||{});DON.sort((a,b)=>a.sudah-b.sudah||String(a.nama).localeCompare(b.nama));gambarDonatur();return true}catch(x){toast(x.message,1)}}
+$('dQ').oninput=gambarDonatur;$('dF').onchange=gambarDonatur;
+function formDonatur(x){buka(`<h3>Ubah donatur</h3><form id="fD"><label>Nama</label><input id="dnN" required><label>Nomor HP / WhatsApp</label><input id="dnT" data-hp inputmode="tel" required><label>Nominal biasa (Rp)</label><input id="dnR" data-uang><div class="row" style="margin-top:12px"><button class="btn" type="submit">Simpan</button><button class="btn alt" type="button" id="mBatal">Batal</button></div></form>`);
+ $('dnN').value=x.nama;$('dnT').value=x.telp;$('dnR').value=x.nominal||'';$('dnT').dispatchEvent(new Event('input'));
+ $('fD').onsubmit=async e=>{e.preventDefault();const hp=hpNorm($('dnT').value);if(!hp.v||!hp.ok)return toast('Nomor HP wajib diisi dengan benar. Contoh: 081234567890',1);if(await muatDonatur({simpan:{id:x.id,nama:$('dnN').value,telp:hp.v,nominal:$('dnR').value}})){tutup();toast('Donatur disimpan')}}}
 $('bBk').onclick=async()=>{toast('Membuat backup…');try{toast((await call('backup',TOKEN))+' tersimpan di Drive')}catch(x){toast(x.message,1)}};
 $('bRp').onclick=async()=>{try{const r=await call('rapikanNomor',TOKEN);toast(r.diperbaiki+' nomor diperbaiki'+(r.tidakValid?', '+r.tidakValid+' masih tidak valid (perbaiki manual)':''));muat()}catch(x){toast(x.message,1)}};
 const tampilDon=tampil;tampil=()=>{tampilDon();if(tab==='donatur')muatDonatur()};
 /* ---------- Urutan tab & filter bidang ---------- */
 const URUT=['ringkas','trx','target','donatur','chat','mus','lap','rek','zakat','user','log'];
 MENU.sort((a,b)=>URUT.indexOf(a[0])-URUT.indexOf(b[0]));
-const tampilHj=tampil;tampil=()=>{tampilHj();if(tab==='user'&&$('hjOff')){$('hjOff').value=String(D.hijri||0);$('hjMag').checked=D.hijriMag!==false}};
-$('hjS').onclick=async()=>{try{await call('pengaturan',TOKEN,{hijri:Number($('hjOff').value),mag:$('hjMag').checked});D.hijri=Number($('hjOff').value);D.hijriMag=$('hjMag').checked;detak();toast('Tanggal Hijriah disimpan')}catch(x){toast(x.message,1)}};
 const tampilUrut=tampil;tampil=()=>{tampilUrut();$('fB').classList.toggle('hide',!['ringkas','trx','lap','rek','mus'].includes(tab))};
 /* ---------- Donatur dari transaksi (dikenali lewat nomor HP) ---------- */
 const formLama=formTrx;formTrx=t=>{formLama(t);if(!$('fT')||!bolehDon())return;
@@ -541,8 +544,7 @@ $('dL').onclick=async()=>{try{DON=await call('donatur',TOKEN,{});const {L:C,tanp
  $('dOk').onclick=async()=>{const p=[...$('mBody').querySelectorAll('[data-c]:checked')].map(e=>C[e.dataset.c]);if(!p.length)return toast('Belum ada yang dicentang',1);tutup();if(await muatDonatur({tambah:p}))toast(p.length+' donatur ditambahkan')}}catch(x){toast(x.message,1)}};
 /* ---------- Tanggal, hari, dan jam di header ---------- */
 document.querySelector('aside .br').insertAdjacentHTML('afterend','<div id="jam"></div>');
-const detak=()=>{const d=sekarang(),f=(l,o)=>new Intl.DateTimeFormat(l,o).format(d),o={day:'numeric',month:'long',year:'numeric'};let hj='',off=0;try{off=(D.hijri||0)+(D.hijriMag===false?0:(d.getHours()>=18?1:0))}catch(e){}try{hj=new Intl.DateTimeFormat('id-ID-u-ca-islamic-umalqura',o).format(new Date(d.getTime()+off*864e5)).replace(/\s*(H|AH)$/,'')+' H'}catch(e){}
- $('jam').innerHTML=`<b>${f('id-ID',{weekday:'long'})}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</b><br>${f('id-ID',o)} M<br>${hj}`};
+const detak=()=>{const d=sekarang(),f=(l,o)=>new Intl.DateTimeFormat(l,o).format(d),o={day:'numeric',month:'long',year:'numeric'};$('jam').innerHTML=`<b>${f('id-ID',{weekday:'long'})}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</b><br>${f('id-ID',o)}`};
 detak();setInterval(detak,5000);
 /* ---------- Progres target di header ---------- */
 $('jam').insertAdjacentHTML('afterend','<div id="prog" class="hide" role="button" tabindex="0"></div>');
@@ -560,10 +562,17 @@ const ringkasSan=()=>{const P=D.mus.filter(x=>x.bidang==='1'||x.bidang==='2'),S=
 const simpanSan=async(id,ya,jml)=>{D.san=D.san||{};const was=D.san[id];if(ya)D.san[id]=jml;else delete D.san[id];ringkasSan();
  try{await call('santunan',TOKEN,{id,ya,jumlah:jml})}catch(x){if(was===undefined)delete D.san[id];else D.san[id]=was;toast(x.message,1);muatTarget()}};
 document.addEventListener('change',e=>{const c=e.target.closest&&e.target.closest('#tg [data-s]'),j=e.target.closest&&e.target.closest('#tg [data-sj]');
- if(c){const i=c.closest('.srow').querySelector('[data-sj]');simpanSan(c.dataset.s,c.checked,Number(i.value)||0)}
+ if(c){const nm=c.closest('.nm').textContent.trim();if(!c.checked&&D.san&&D.san[c.dataset.s]!==undefined&&!confirm('Batalkan tanda sudah menerima untuk '+nm+'?')){c.checked=true;return}const i=c.closest('.srow').querySelector('[data-sj]');simpanSan(c.dataset.s,c.checked,Number(i.value)||0)}
  if(j){const k=j.closest('.srow').querySelector('[data-s]'),v=Number(j.value)||0;if(v>0)k.checked=true;simpanSan(j.dataset.sj,k.checked,v)}});
 $('tg').addEventListener('click',e=>{const b=e.target.closest('[data-geser]');if(!b)return;const k=b.parentElement.previousElementSibling;k.scrollBy({left:b.dataset.geser*k.clientWidth,behavior:'smooth'})});
 $('tg').addEventListener('scroll',e=>{const k=e.target;if(k.classList&&k.classList.contains('buku')&&k.nextElementSibling)k.nextElementSibling.querySelector('span').textContent=`Halaman ${Math.round(k.scrollLeft/k.clientWidth)+1} dari ${k.children.length}`},true);
+/* ---------- Unduh data mustahiq (Excel & PDF) ---------- */
+const muatXlsx=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+const barisMus=()=>[['No','Nama','Asnaf','Bidang','Wilayah','NIK/KK','Bantuan','Status santunan','Nominal santunan (Rp)']].concat(F().m.map((x,i)=>{const t=x.bidang==='1'||x.bidang==='2',s=t&&D.san&&D.san[x.id]!==undefined;return[i+1,x.nama,x.asnaf,D.bidang[x.bidang],x.wilayah,x.nik||'-',x.bantuan,t?(s?'Sudah menerima':'Belum menerima'):'-',s?D.san[x.id]:'']}));
+$('bXm').onclick=async()=>{const R=barisMus(),nama='mustahiq-'+(bn()||'semua').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+hariIni()+'.xlsx';
+ try{await muatXlsx();const ws=XLSX.utils.aoa_to_sheet(R);ws['!cols']=[5,28,14,28,12,20,22,16,20].map(w=>({wch:w}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Mustahiq');XLSX.writeFile(wb,nama);toast('File Excel diunduh')}
+ catch(e){unduh(nama.replace('.xlsx','.csv'),R.map(r=>r.map((v,i)=>i===5&&/^\d{10,}$/.test(String(v))?'="'+v+'"':v)));toast('Excel tidak bisa dimuat, file CSV diunduh sebagai gantinya',1)}};
+$('bPm').onclick=()=>cetak('Data Mustahiq — '+bn(),0);
 /* ---------- Pasang sebagai aplikasi (PWA) ---------- */
 let tawar=null;const mandiri=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 if(!GAS&&location.protocol.startsWith('http')&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
